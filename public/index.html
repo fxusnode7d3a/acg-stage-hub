@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACG Stage Hub · 3D MMD & AIRI 赛博舞台</title>
+  <style>
+    :root {
+      --bg: #080912;
+      --surface: rgba(18, 21, 38, 0.78);
+      --border: rgba(139, 92, 246, 0.28);
+      --pink: #ff4fa3;
+      --cyan: #22d3ee;
+      --violet: #8b5cf6;
+      --text: #f3f4ff;
+      --muted: #9aa3c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 79, 163, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.18), transparent 48%),
+        var(--bg);
+      padding: 28px 20px 64px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 36px;
+      padding: 16px 22px; border-radius: 18px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--pink), var(--violet), var(--cyan));
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+      box-shadow: 0 0 24px rgba(255, 79, 163, 0.35);
+    }
+    .brand h1 { font-size: 19px; letter-spacing: 0.4px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .auth-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3);
+      color: #a5f3fc;
+    }
+    button, .btn {
+      appearance: none; border: none; cursor: pointer; text-decoration: none;
+      font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    button:hover, .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      color: #fff; box-shadow: 0 8px 24px rgba(255, 79, 163, 0.28);
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #0ea5e9, var(--cyan));
+      color: #06131f; box-shadow: 0 8px 24px rgba(34, 211, 238, 0.25);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px; margin-bottom: 34px;
+    }
+    .card {
+      position: relative; overflow: hidden; border-radius: 22px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 26px; backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+      background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan));
+    }
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16); color: #d8b4fe;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .card h2 { font-size: 24px; margin-bottom: 8px; }
+    .card p { font-size: 14px; line-height: 1.65; color: var(--muted); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .cloud-panel {
+      border-radius: 22px; background: var(--surface); border: 1px solid var(--border);
+      padding: 24px; backdrop-filter: blur(18px);
+    }
+    .cloud-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .cloud-head h3 { font-size: 18px; }
+    .status-text { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .form-grid {
+      display: grid; grid-template-columns: 180px 1fr; gap: 12px; margin-bottom: 12px;
+    }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    select, input, textarea {
+      width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(8, 10, 22, 0.85); color: var(--text);
+      padding: 10px 12px; font-size: 13px; font-family: inherit;
+    }
+    textarea { min-height: 88px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .preset-list { display: grid; gap: 10px; margin-top: 16px; }
+    .preset-item {
+      padding: 14px 16px; border-radius: 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    }
+    .preset-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .preset-preview {
+      margin-top: 8px; font-size: 12px; color: #cbd5ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap; word-break: break-all; max-height: 80px; overflow: hidden;
+    }
+    footer {
+      margin-top: 32px; text-align: center; font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+          <h1>ACG Stage Hub</h1>
+          <p>3D MMD 实时运镜舞台 × AIRI 赛博看板娘 · Starter Tier Slot 5</p>
+        </div>
+      </div>
+      <div class="auth-bar">
+        <span class="pill" id="auth-pill">公开访客模式（免登录即玩）</span>
+        <button class="btn-primary" id="btn-google-login">Google 登录云存档</button>
+        <button class="btn-ghost" id="btn-logout" hidden>退出登录</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="tag-row">
+            <span class="tag">Three.js + Theatre.js</span>
+            <span class="tag">9 机位导演模式</span>
+            <span class="tag">HexDoF 景深</span>
+          </div>
+          <h2>web-mmd · 3D MMD 舞台</h2>
+          <p>
+            浏览器实时渲染 MMD 舞台，支持快捷键实时切 9 个机位、Dope-sheet 时间轴运镜编辑、手机 AR 控镜头，以及直接拖入本地 <code>.pmx</code> / <code>.vmd</code> / 音频文件预览。
+          </p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/mmd/">进入 3D MMD 舞台 →</a>
+          <span class="tag">公开免登录</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag-row">
+            <span class="tag">WebGPU</span>
+            <span class="tag">VRM / Live2D</span>
+            <span class="tag">语音实时互动</span>
+          </div>
+          <h2>AIRI · 赛博 AI 看板娘</h2>
+          <p>
+            开源 Neuro-sama 风格数字生命前端。支持自定义上传 <code>.vrm</code> 与 Live2D 角色、自动眨眼与口型同步，并可直连你的 OpenAI 兼容 / vLLM / Ollama 推理端点。
+          </p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-cyan" href="/airi/">唤醒 AIRI 看板娘 →</a>
+          <span class="tag">公开免登录</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="cloud-panel">
+      <div class="cloud-head">
+        <h3>☁️ 个人云存档（MMD 运镜预设 & AIRI 人设/模型配置）</h3>
+        <button class="btn-ghost" id="btn-refresh-presets" hidden>刷新云端列表</button>
+      </div>
+      <p class="status-text" id="cloud-status">
+        未登录状态下两个站点均可直接公开使用；点击右上角「Google 登录云存档」即可在 Mac / Windows / 手机间同步你的 MMD Preset JSON 与 AIRI 角色配置。
+      </p>
+
+      <div id="cloud-editor" hidden>
+        <div class="form-grid">
+          <select id="preset-app">
+            <option value="web-mmd">web-mmd 预设</option>
+            <option value="airi">AIRI 角色配置</option>
+          </select>
+          <input id="preset-title" type="text" placeholder="预设名称（例如：Gimme×Gimme 9机位景深 / Qwen4 看板娘人设）" maxlength="80" />
+        </div>
+        <textarea id="preset-payload" placeholder="粘贴 MMD 导出的 JSON 预设，或 AIRI 模型链接 / System Prompt / 推理接口配置..."></textarea>
+        <div class="actions" style="margin-top:12px;">
+          <button class="btn-primary" id="btn-save-preset">保存到云端 Firestore</button>
+          <span id="save-hint" class="status-text" style="margin:0;"></span>
+        </div>
+        <div class="preset-list" id="preset-list"></div>
+      </div>
+    </section>
+
+    <footer>
+      ACG Stage Hub · 单容器双应用打包（culdo/web-mmd + moeru-ai/airi）· Powered by Cloud Run Starter Tier &amp; Firebase
+    </footer>
+  </div>
+
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAwZDRtqA8Dygh31DuQzNqD_RMS5UgRAQI",
+      authDomain: "totemic-phalanx-54flp.firebaseapp.com",
+      projectId: "totemic-phalanx-54flp",
+      storageBucket: "totemic-phalanx-54flp.firebasestorage.app",
+      messagingSenderId: "188109041401",
+      appId: "1:188109041401:web:4f2b0448ca3365b16cbc28",
+    };
+    const FIRESTORE_DB_ID = "zbra-portal-db";
+    const FB_VER = "11.6.0";
+
+    const $ = (id) => document.getElementById(id);
+    const authPill = $("auth-pill");
+    const btnLogin = $("btn-google-login");
+    const btnLogout = $("btn-logout");
+    const btnRefresh = $("btn-refresh-presets");
+    const cloudStatus = $("cloud-status");
+    const cloudEditor = $("cloud-editor");
+    const presetList = $("preset-list");
+    const saveHint = $("save-hint");
+
+    let fb = null;
+    let currentUser = null;
+
+    async function ensureFirebase() {
+      if (fb) return fb;
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`),
+        import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`),
+        import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`),
+      ]);
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+      const auth = authMod.getAuth(app);
+      const db = fsMod.getFirestore(app, FIRESTORE_DB_ID);
+      fb = { auth, db, authMod, fsMod };
+      authMod.onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        renderAuthState();
+      });
+      return fb;
+    }
+
+    function renderAuthState() {
+      if (currentUser) {
+        authPill.textContent = `已登录：${currentUser.email || currentUser.displayName || currentUser.uid}`;
+        btnLogin.hidden = true;
+        btnLogout.hidden = false;
+        btnRefresh.hidden = false;
+        cloudEditor.hidden = false;
+        cloudStatus.textContent = "已连接云端存档（仅你本人可见，与 ZBRA 账号数据独立隔离）。";
+        loadPresets();
+      } else {
+        authPill.textContent = "公开访客模式（免登录即玩）";
+        btnLogin.hidden = false;
+        btnLogout.hidden = true;
+        btnRefresh.hidden = true;
+        cloudEditor.hidden = true;
+        presetList.innerHTML = "";
+        cloudStatus.textContent = "未登录状态下两个站点均可直接公开使用；点击右上角「Google 登录云存档」即可跨设备同步你的预设配置。";
+      }
+    }
+
+    async function loadPresets() {
+      if (!currentUser || !fb) return;
+      presetList.innerHTML = `<div class="status-text">正在加载云端预设…</div>`;
+      try {
+        const { collection, getDocs, orderBy, query } = fb.fsMod;
+        const colRef = collection(fb.db, "acg_stage_presets", currentUser.uid, "items");
+        const snap = await getDocs(query(colRef, orderBy("updatedAt", "desc")));
+        if (snap.empty) {
+          presetList.innerHTML = `<div class="status-text">还没有云端预设，在上方填入一条保存试试吧。</div>`;
+          return;
+        }
+        presetList.innerHTML = "";
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const item = document.createElement("div");
+          item.className = "preset-item";
+          const left = document.createElement("div");
+          left.style.flex = "1";
+          left.innerHTML = `
+            <div><strong>[${d.app || "preset"}] ${escapeHtml(d.title || "未命名预设")}</strong></div>
+            <div class="preset-meta">${d.updatedAt ? new Date(d.updatedAt).toLocaleString() : ""}</div>
+            <div class="preset-preview">${escapeHtml((d.payload || "").slice(0, 260))}</div>
+          `;
+          const right = document.createElement("div");
+          right.className = "actions";
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "btn-ghost";
+          copyBtn.textContent = "复制内容";
+          copyBtn.onclick = async () => {
+            await navigator.clipboard.writeText(d.payload || "");
+            copyBtn.textContent = "已复制";
+            setTimeout(() => (copyBtn.textContent = "复制内容"), 1500);
+          };
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-ghost";
+          delBtn.textContent = "删除";
+          delBtn.onclick = async () => {
+            const { doc, deleteDoc } = fb.fsMod;
+            await deleteDoc(doc(fb.db, "acg_stage_presets", currentUser.uid, "items", docSnap.id));
+            loadPresets();
+          };
+          right.append(copyBtn, delBtn);
+          item.append(left, right);
+          presetList.append(item);
+        });
+      } catch (err) {
+        presetList.innerHTML = `<div class="status-text">云存档读取失败：${escapeHtml(err?.message || String(err))}</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    btnLogin.addEventListener("click", async () => {
+      btnLogin.disabled = true;
+      try {
+        const runtime = await ensureFirebase();
+        const provider = new runtime.authMod.GoogleAuthProvider();
+        await runtime.authMod.signInWithPopup(runtime.auth, provider);
+      } catch (err) {
+        cloudStatus.textContent = `Google 登录失败：${err?.message || err}`;
+      } finally {
+        btnLogin.disabled = false;
+      }
+    });
+
+    btnLogout.addEventListener("click", async () => {
+      if (!fb) return;
+      await fb.authMod.signOut(fb.auth);
+    });
+
+    btnRefresh.addEventListener("click", loadPresets);
+
+    $("btn-save-preset").addEventListener("click", async () => {
+      if (!currentUser || !fb) return;
+      const title = ($("preset-title").value || "").trim();
+      const payload = ($("preset-payload").value || "").trim();
+      const app = $("preset-app").value;
+      if (!title || !payload) {
+        saveHint.textContent = "请先填写预设名称和配置内容。";
+        return;
+      }
+      saveHint.textContent = "保存中…";
+      try {
+        const { collection, addDoc } = fb.fsMod;
+        await addDoc(collection(fb.db, "acg_stage_presets", currentUser.uid, "items"), {
+          app,
+          title,
+          payload,
+          updatedAt: Date.now(),
+        });
+        $("preset-title").value = "";
+        $("preset-payload").value = "";
+        saveHint.textContent = "已保存到云端！";
+        setTimeout(() => (saveHint.textContent = ""), 2500);
+        loadPresets();
+      } catch (err) {
+        saveHint.textContent = `保存失败：${err?.message || err}`;
+      }
+    });
+
+    // Silently restore existing Firebase session if available
+    ensureFirebase().catch(() => {});
+  </script>
+</body>
+</html>
